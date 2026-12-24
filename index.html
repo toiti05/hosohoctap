@@ -2806,8 +2806,12 @@ function csAcctRenderSearch(){
   for(var j = 0; j < cbs.length; j++){ cbs[j].onchange = csAcctUpdateBulkBar; }
   csAcctUpdateBulkBar();
 }
+var csAcctSearchBusy = false;
 function csAcctSearch(){
+  if(csAcctSearchBusy) return;
   var k = csAcctKey(); if(!k) return;
+  csAcctSearchBusy = true;
+  var searchBtn = csEl("csAcctSearchBtn"); if(searchBtn) searchBtn.disabled = true;
   var q = (csEl("csAcctSearchQ").value || "").trim();
   var c = csEl("csAcctSearchClass").value || "";
   var msg = csEl("csAcctSearchMsg");
@@ -2820,7 +2824,8 @@ function csAcctSearch(){
       if(msg) msg.textContent = csAcctSearchRows.length ? ("Tìm thấy " + csAcctSearchRows.length + " tài khoản.") : "Không tìm thấy tài khoản nào.";
       csAcctRenderSearch();
     })
-    .catch(function(){ if(msg) msg.textContent = "Không tải được danh sách, thử lại sau."; });
+    .catch(function(){ if(msg) msg.textContent = "Không tải được danh sách, thử lại sau."; })
+    .then(function(){ csAcctSearchBusy = false; var b = csEl("csAcctSearchBtn"); if(b) b.disabled = false; });
 }
 function csAcctReset(username){
   if(!window.confirm("Đặt lại mật khẩu cho tài khoản " + username + "? Học sinh sẽ đăng nhập bằng mã mặc định mới rồi đổi PIN.")) return;
@@ -3115,6 +3120,10 @@ function csAcctInit(){
 (function(){
   var g = csEl("csAcctGenBtn"); if(g) g.onclick = csAcctGenerate;
   var s = csEl("csAcctSearchBtn"); if(s) s.onclick = csAcctSearch;
+  var sq = csEl("csAcctSearchQ");
+  if(sq) sq.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); csAcctSearch(); } });
+  var sc = csEl("csAcctSearchClass");
+  if(sc) sc.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); csAcctSearch(); } });
   var pr = csEl("csAcctPrintBtn"); if(pr) pr.onclick = function(){ document.body.classList.add("cs-acct-printing"); try{ window.print(); }catch(e){} setTimeout(function(){ document.body.classList.remove("cs-acct-printing"); }, 500); };
   var xb = csEl("csAcctXlsxBtn"); if(xb) xb.onclick = csAcctExportXlsx;
   var rb = document.querySelectorAll("[data-acct-reissue]");
@@ -4457,7 +4466,7 @@ csEl("csEffRefresh").onclick = csEffLoad;
 /* ============ end V10 ============ */
 </script><div class="v11-sysinfo" id="v11SysInfo">
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
-Sản phẩm app quản lý chất lượng môn Tin học - ứng dụng lớp học đảo ngược được tạo bởi thầy giáo - Nguyễn Chí Dũng - Trường THCS Hra - xã Hra - tỉnh Gia Lai.<br><span class="cs-muted">Bản v28 (12/2026) · Máy chủ hoidaptinhoc-v11 · Khóa lưu trên máy này, hạn 12 giờ.</span>
+Sản phẩm app quản lý chất lượng môn Tin học - ứng dụng lớp học đảo ngược được tạo bởi thầy giáo - Nguyễn Chí Dũng - Trường THCS Hra - xã Hra - tỉnh Gia Lai.<br><span class="cs-muted">Bản v29 (12/2026) · Máy chủ hoidaptinhoc-v11 · Khóa lưu trên máy này, hạn 12 giờ.</span>
 </div>
 <script>
 "use strict";
